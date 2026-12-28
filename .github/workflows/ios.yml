@@ -38,6 +38,7 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate --spec project.yml
 
+
       - name: Build iOS Simulator
         run: |
           xcodebuild \
@@ -45,6 +46,7 @@ jobs:
             -scheme SO2Vision \
             -sdk iphonesimulator \
             -configuration Debug \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             build
 
@@ -53,3 +55,4 @@ jobs:
         with:
           name: SO2Vision-Simulator
           path: build/Build/Products/Debug-iphonesimulator/SO2Vision.app
+          if-no-files-found: error

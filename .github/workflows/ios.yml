@@ -39,12 +39,13 @@ jobs:
         run: xcodegen generate --spec project.yml
 
 
-      - name: Build iOS Simulator
+      
+      - name: Build iOS Device
         run: |
           xcodebuild \
             -project SO2Vision.xcodeproj \
             -scheme SO2Vision \
-            -sdk iphonesimulator \
+            -sdk iphoneos \
             -configuration Debug \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
@@ -53,6 +54,6 @@ jobs:
       - name: Upload build
         uses: actions/upload-artifact@v4
         with:
-          name: SO2Vision-Simulator
-          path: build/Build/Products/Debug-iphonesimulator/SO2Vision.app
+          name: SO2Vision-iOS-Device
+          path: build/Build/Products/Debug-iphoneos/SO2Vision.app
           if-no-files-found: error

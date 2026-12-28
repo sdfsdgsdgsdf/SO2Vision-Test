@@ -1,1 +1,35 @@
+name: SO2Vision
 
+options:
+  bundleIdPrefix: com.so2vision
+  deploymentTarget:
+    iOS: "16.0"
+
+targets:
+  SO2Vision:
+    type: application
+    platform: iOS
+    sources:
+      - App
+    dependencies:
+      - target: SO2VisionBroadcast
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.so2vision.app
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: 5.0
+
+  SO2VisionBroadcast:
+    type: app-extension
+    platform: iOS
+    sources:
+      - BroadcastExtension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.so2vision.app.broadcast
+        GENERATE_INFOPLIST_FILE: YES
+        SKIP_INSTALL: YES
+        SWIFT_VERSION: 5.0
+        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.broadcast-services-upload
+        INFOPLIST_KEY_NSExtension_NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).SampleHandler"

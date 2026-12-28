@@ -2,13 +2,12 @@ name: SO2Vision iOS Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, safe-visible-player-detection]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: macos-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -16,7 +15,7 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
-      - name: Extract project archive
+      - name: Extract starter project and apply implementation
         run: |
           ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" -print -quit)
           if [ -z "$ZIP_FILE" ]; then
@@ -24,22 +23,23 @@ jobs:
             exit 1
           fi
           unzip -o "$ZIP_FILE" -d .
-          cp -R SO2Vision_iOS_Starter/App .
-          cp -R SO2Vision_iOS_Starter/BroadcastExtension .
+          cp -R SO2Vision_iOS_Starter/App/. App/
+          cp -R SO2Vision_iOS_Starter/BroadcastExtension/. BroadcastExtension/
+          cp -R OverlayPatch/App/. App/
+          cp -R OverlayPatch/BroadcastExtension/. BroadcastExtension/
 
       - name: Check project files
         run: |
-          ls -R
           test -f project.yml
           test -f App/ContentView.swift
           test -f App/SO2VisionApp.swift
+          test -f App/SO2Vision.entitlements
           test -f BroadcastExtension/SampleHandler.swift
+          test -f BroadcastExtension/SO2VisionBroadcast.entitlements
 
       - name: Generate Xcode project
         run: xcodegen generate --spec project.yml
 
-
-      
       - name: Build iOS Device
         run: |
           xcodebuild \

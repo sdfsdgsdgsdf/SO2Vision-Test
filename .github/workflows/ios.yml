@@ -1,35 +1,40 @@
-
 name: SO2Vision iOS Build
 
 on:
-  workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
+  workflow_dispatch:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check Xcode
-        run: xcodebuild -version
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Extract project archive
+        run: |
+          ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" -print -quit)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "Project ZIP not found"
+            exit 1
+          fi
+          unzip -o "$ZIP_FILE" -d .
 
       - name: Check project files
         run: |
-          echo "Checking SO2Vision files..."
-          find . -maxdepth 3 -type f | sort
+          ls -R
+          test -f project.yml
+          test -f App/ContentView.swift
+          test -f App/SO2VisionApp.swift
+          test -f BroadcastExtension/SampleHandler.swift
 
-      - name: Check XcodeGen
-        run: |
-          brew install xcodegen
-          xcodegen --version
-
-      - name: Generate project
-        run: xcodegen generate
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
 
       - name: Build iOS Simulator
         run: |
@@ -40,3 +45,9 @@ jobs:
             -configuration Debug \
             CODE_SIGNING_ALLOWED=NO \
             build
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: SO2Vision-Simulator
+          path: build/Build/Products/Debug-iphonesimulator/SO2Vision.app

@@ -24,6 +24,8 @@ jobs:
             exit 1
           fi
           unzip -o "$ZIP_FILE" -d .
+          cp -R SO2Vision_iOS_Starter/App .
+          cp -R SO2Vision_iOS_Starter/BroadcastExtension .
 
       - name: Check project files
         run: |
